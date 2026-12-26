@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Gestion des Entreprises</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Gestion des Entreprises d'Accueil</h2>
+        <a th:href="@{/admin/entreprises/nouvelle}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Ajouter une entreprise
+        </a>
+    </div>
+
+    <div class="card p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Entreprise</th>
+                    <th>Secteur</th>
+                    <th>Adresse</th>
+                    <th>Encadrant externe</th>
+                    <th>Contact</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ent : ${entreprises}">
+                    <td class="fw-semibold" th:text="${ent.nom}"></td>
+                    <td th:text="${ent.secteur}"></td>
+                    <td th:text="${ent.adresse}"></td>
+                    <td th:text="${ent.encadrantExterne}"></td>
+                    <td>
+                        <div class="small" th:text="${ent.emailContact}"></div>
+                        <div class="small text-muted" th:text="${ent.telephoneContact}"></div>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/admin/entreprises/{id}/modifier(id=${ent.id})}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form th:action="@{/admin/entreprises/{id}/supprimer(id=${ent.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('Supprimer cette entreprise ?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(entreprises)}">
+                    <td colspan="6" class="text-center text-muted py-4">Aucune entreprise enregistrée.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

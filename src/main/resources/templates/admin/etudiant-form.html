@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${etudiant.id == null ? 'Nouvel Étudiant' : 'Modifier Étudiant'}">Étudiant</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card p-4">
+                <h3 class="fw-bold mb-4" th:text="${etudiant.id == null ? 'Ajouter un étudiant' : 'Modifier un étudiant'}"></h3>
+                <form th:action="@{/admin/etudiants/enregistrer}" th:object="${etudiant}" method="post">
+                    <input type="hidden" th:field="*{id}"/>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nom *</label>
+                            <input type="text" class="form-control" th:field="*{nom}"
+                                   th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{nom}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Prénom *</label>
+                            <input type="text" class="form-control" th:field="*{prenom}"
+                                   th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{prenom}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" th:field="*{email}"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Téléphone</label>
+                            <input type="text" class="form-control" th:field="*{telephone}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Filière *</label>
+                            <input type="text" class="form-control" th:field="*{filiere}" placeholder="Ex: Génie Logiciel"
+                                   th:classappend="${#fields.hasErrors('filiere')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{filiere}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Niveau *</label>
+                            <input type="text" class="form-control" th:field="*{niveau}" placeholder="Ex: 3ème année"
+                                   th:classappend="${#fields.hasErrors('niveau')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{niveau}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Enseignant encadrant</label>
+                            <select name="encadrantId" class="form-select">
+                                <option value="">-- Non affecté --</option>
+                                <option th:each="ens : ${enseignants}"
+                                        th:value="${ens.id}"
+                                        th:text="${ens.nomComplet + ' (' + ens.specialite + ')'}"
+                                        th:selected="${etudiant.encadrant != null and etudiant.encadrant.id == ens.id}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a th:href="@{/admin/etudiants}" class="btn btn-light">Annuler</a>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

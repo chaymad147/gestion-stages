@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${entreprise.id == null ? 'Nouvelle Entreprise' : 'Modifier Entreprise'}">Entreprise</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card p-4">
+                <h3 class="fw-bold mb-4" th:text="${entreprise.id == null ? 'Ajouter une entreprise' : 'Modifier une entreprise'}"></h3>
+                <form th:action="@{/admin/entreprises/enregistrer}" th:object="${entreprise}" method="post">
+                    <input type="hidden" th:field="*{id}"/>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nom de l'entreprise *</label>
+                            <input type="text" class="form-control" th:field="*{nom}"
+                                   th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{nom}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Secteur d'activité *</label>
+                            <input type="text" class="form-control" th:field="*{secteur}"
+                                   th:classappend="${#fields.hasErrors('secteur')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{secteur}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Adresse</label>
+                            <input type="text" class="form-control" th:field="*{adresse}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Encadrant externe</label>
+                            <input type="text" class="form-control" th:field="*{encadrantExterne}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email de contact</label>
+                            <input type="email" class="form-control" th:field="*{emailContact}"
+                                   th:classappend="${#fields.hasErrors('emailContact')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{emailContact}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Téléphone</label>
+                            <input type="text" class="form-control" th:field="*{telephoneContact}">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a th:href="@{/admin/entreprises}" class="btn btn-light">Annuler</a>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

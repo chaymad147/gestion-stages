@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Accueil</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="p-4 p-md-5 mb-4 rounded-4 bg-white shadow-sm border-start border-primary border-5">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold text-primary mb-2">Gestion des Stages &amp; Suivi des Étudiants</h1>
+                <p class="lead text-muted mb-0">
+                    Plateforme universitaire permettant de piloter les stages, l'encadrement pédagogique, les réunions de suivi et le dépôt des livrables.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2">
+                    <i class="bi bi-graph-up-arrow me-1"></i>
+                    Avancement moyen : <strong th:text="${avancementMoyen} + '%'">0%</strong>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card stat-card p-3">
+                <div class="text-muted small">Étudiants</div>
+                <div class="fs-2 fw-bold text-primary" th:text="${nbEtudiants}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat-card p-3">
+                <div class="text-muted small">Enseignants</div>
+                <div class="fs-2 fw-bold text-success" th:text="${nbEnseignants}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat-card p-3">
+                <div class="text-muted small">Entreprises</div>
+                <div class="fs-2 fw-bold text-info" th:text="${nbEntreprises}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat-card p-3">
+                <div class="text-muted small">Stages enregistrés</div>
+                <div class="fs-2 fw-bold text-warning" th:text="${nbStages}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 Espaces acteurs -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <div class="fs-2 text-primary mb-2"><i class="bi bi-shield-lock"></i></div>
+                <h5 class="fw-bold">Administrateur pédagogique</h5>
+                <p class="text-muted small flex-grow-1">
+                    Gérer les étudiants, les enseignants, les entreprises d'accueil, affecter les encadrants et consulter les statistiques.
+                </p>
+                <a th:href="@{/admin}" class="btn btn-primary w-100">Accéder à l'administration</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <div class="fs-2 text-success mb-2"><i class="bi bi-person-workspace"></i></div>
+                <h5 class="fw-bold">Enseignant encadrant</h5>
+                <p class="text-muted small flex-grow-1">
+                    Consulter les étudiants affectés, planifier les réunions de suivi, ajouter des observations et valider les étapes.
+                </p>
+                <a th:href="@{/enseignant}" class="btn btn-success w-100">Accéder à l'espace enseignant</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <div class="fs-2 text-info mb-2"><i class="bi bi-person-badge"></i></div>
+                <h5 class="fw-bold">Étudiant stagiaire</h5>
+                <p class="text-muted small flex-grow-1">
+                    Consulter les informations du stage, déclarer l'avancement des travaux, déposer les livrables et lire les observations.
+                </p>
+                <a th:href="@{/etudiant}" class="btn btn-info text-white w-100">Accéder à l'espace étudiant</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

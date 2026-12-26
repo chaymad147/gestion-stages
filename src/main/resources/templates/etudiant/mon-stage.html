@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Mon Stage</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1" th:text="'Espace Stagiaire — ' + ${etudiant.nomComplet}"></h2>
+            <p class="text-muted mb-0" th:text="${etudiant.filiere + ' • ' + etudiant.niveau}"></p>
+        </div>
+        <a th:href="@{/etudiant}" class="btn btn-outline-secondary btn-sm">Changer d'étudiant</a>
+    </div>
+
+    <div th:if="${stage == null}" class="alert alert-warning">
+        Aucun stage n'est encore associé à votre profil. Contactez l'administration pédagogique.
+    </div>
+
+    <div th:if="${stage != null}">
+        <!-- Infos du stage -->
+        <div class="card p-4 mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h4 class="fw-bold mb-1" th:text="${stage.titre}"></h4>
+                    <p class="text-muted mb-2" th:text="${stage.description}"></p>
+                    <div class="small text-muted">
+                        <strong>Entreprise :</strong> <span th:text="${stage.entreprise != null ? stage.entreprise.nom : '-'}"></span> &bull;
+                        <strong>Encadrant :</strong> <span th:text="${stage.enseignant != null ? stage.enseignant.nomComplet : '-'}"></span> &bull;
+                        <strong>Période :</strong> <span th:text="${stage.dateDebut + ' → ' + stage.dateFin}"></span>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <span class="badge bg-primary fs-6 mb-2" th:text="${stage.statut.libelle}"></span>
+                    <div class="progress" style="height: 12px;">
+                        <div class="progress-bar bg-success" th:style="'width:' + ${stage.pourcentageAvancement} + '%'"></div>
+                    </div>
+                    <small class="text-muted">Avancement global : <strong th:text="${stage.pourcentageAvancement} + '%'"></strong></small>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- Déclarer avancement -->
+            <div class="col-lg-6">
+                <div class="card p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-speedometer2 me-2 text-primary"></i>Déclarer l'avancement des travaux</h5>
+                    <form th:action="@{/etudiant/{eid}/stages/{sid}/avancement(eid=${etudiant.id},sid=${stage.id})}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Pourcentage d'avancement (%)</label>
+                            <input type="number" min="0" max="100" name="pourcentageAvancement" class="form-control"
+                                   th:value="${stage.pourcentageAvancement}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Résumé des travaux réalisés</label>
+                            <textarea name="noteAvancement" class="form-control" rows="3"
+                                      th:text="${stage.noteAvancement}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Mettre à jour l'avancement</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Déposer livrable -->
+            <div class="col-lg-6">
+                <div class="card p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-cloud-upload me-2 text-success"></i>Déposer un livrable</h5>
+                    <form th:action="@{/etudiant/{eid}/stages/{sid}/livrable(eid=${etudiant.id},sid=${stage.id})}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Titre / Description du livrable</label>
+                            <input type="text" name="livrableTitre" class="form-control"
+                                   th:value="${stage.livrableTitre}" placeholder="Ex: Rapport intermédiaire + Lien GitHub" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Lien vers le livrable (GitHub, Drive, etc.)</label>
+                            <input type="url" name="livrableUrl" class="form-control"
+                                   th:value="${stage.livrableUrl}" placeholder="https://github.com/..." required>
+                        </div>
+                        <button type="submit" class="btn btn-success">Enregistrer le livrable</button>
+                    </form>
+                    <div class="mt-3 small" th:if="${stage.livrableUrl != null and !stage.livrableUrl.isEmpty()}">
+                        <strong>Dernier livrable :</strong>
+                        <a th:href="${stage.livrableUrl}" target="_blank" th:text="${stage.livrableTitre}"></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Observations de l'encadrant & Étapes -->
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-chat-dots me-2 text-info"></i>Observations de mon encadrant</h5>
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item px-0" th:each="obs : ${stage.observations}">
+                            <div class="small text-muted mb-1">
+                                <strong th:text="${obs.auteurNom}"></strong> &bull;
+                                <span th:text="${#temporals.format(obs.dateCreation, 'dd/MM/yyyy HH:mm')}"></span>
+                            </div>
+                            <p class="mb-1" th:text="${obs.contenu}"></p>
+                            <div class="small text-success" th:if="${obs.recommandations != null and !obs.recommandations.isEmpty()}">
+                                <strong>Recommandation :</strong> <span th:text="${obs.recommandations}"></span>
+                            </div>
+                        </div>
+                        <div class="text-muted small" th:if="${#lists.isEmpty(stage.observations)}">Aucune observation pour le moment.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-list-check me-2 text-warning"></i>Étapes de progression</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center" th:each="ep : ${stage.etapes}">
+                            <div>
+                                <div class="fw-semibold" th:text="${ep.ordre + '. ' + ep.titre}"></div>
+                                <small class="text-muted" th:text="${ep.description}"></small>
+                            </div>
+                            <span th:if="${ep.validee}" class="badge bg-success">Validée</span>
+                            <span th:unless="${ep.validee}" class="badge bg-warning text-dark">En attente</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Suivi du Stage</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1" th:text="${stage.titre}"></h2>
+            <p class="text-muted mb-0">
+                Étudiant : <strong th:text="${stage.etudiant != null ? stage.etudiant.nomComplet : '-'}"></strong>
+                &bull; Entreprise : <strong th:text="${stage.entreprise != null ? stage.entreprise.nom : '-'}"></strong>
+                &bull; Statut : <span class="badge bg-primary" th:text="${stage.statut.libelle}"></span>
+            </p>
+        </div>
+        <a th:if="${stage.enseignant != null}" th:href="@{/enseignant/{id}(id=${stage.enseignant.id})}"
+           class="btn btn-outline-secondary btn-sm">Retour</a>
+    </div>
+
+    <!-- Étapes de progression -->
+    <div class="card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-check2-square me-2 text-success"></i>Étapes de progression du stage</h5>
+        <div class="list-group">
+            <div class="list-group-item d-flex justify-content-between align-items-center" th:each="ep : ${stage.etapes}">
+                <div>
+                    <div class="fw-semibold">
+                        <span th:text="${ep.ordre + '. ' + ep.titre}"></span>
+                        <span th:if="${ep.validee}" class="badge bg-success ms-2">Validée</span>
+                        <span th:unless="${ep.validee}" class="badge bg-warning text-dark ms-2">En attente</span>
+                    </div>
+                    <small class="text-muted" th:text="${ep.description}"></small>
+                    <small class="text-muted ms-2" th:if="${ep.dateValidation != null}"
+                           th:text="'(le ' + ${ep.dateValidation} + ')'"></small>
+                </div>
+                <form th:action="@{/enseignant/stages/{sid}/etapes/{eid}/toggle(sid=${stage.id},eid=${ep.id})}" method="post">
+                    <button type="submit" class="btn btn-sm"
+                            th:classappend="${ep.validee} ? 'btn-outline-secondary' : 'btn-success'"
+                            th:text="${ep.validee ? 'Invalider' : 'Valider cette étape'}"></button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Réunions de suivi -->
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-calendar-event me-2 text-primary"></i>Réunions de suivi</h5>
+                <form th:action="@{/enseignant/stages/{id}/reunions(id=${stage.id})}" th:object="${reunion}" method="post" class="mb-4">
+                    <div class="mb-2">
+                        <label class="form-label small">Date et heure *</label>
+                        <input type="datetime-local" class="form-control form-control-sm" th:field="*{dateReunion}"
+                               th:classappend="${#fields.hasErrors('dateReunion')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{dateReunion}"></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Ordre du jour *</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{ordreDuJour}"
+                               th:classappend="${#fields.hasErrors('ordreDuJour')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{ordreDuJour}"></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Compte rendu</label>
+                        <textarea class="form-control form-control-sm" rows="2" th:field="*{compteRendu}"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Statut</label>
+                        <select class="form-select form-select-sm" th:field="*{statut}">
+                            <option value="PLANIFIEE">Planifiée</option>
+                            <option value="REALISEE">Réalisée</option>
+                            <option value="ANNULEE">Annulée</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Ajouter la réunion</button>
+                </form>
+
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0" th:each="r : ${stage.reunions}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-semibold" th:text="${r.ordreDuJour}"></div>
+                                <small class="text-muted" th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}"></small>
+                                <span class="badge bg-light text-dark border ms-1" th:text="${r.statut}"></span>
+                                <p class="small mb-0 mt-1" th:if="${r.compteRendu}" th:text="${r.compteRendu}"></p>
+                            </div>
+                            <form th:action="@{/enseignant/stages/{sid}/reunions/{rid}/supprimer(sid=${stage.id},rid=${r.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="text-muted small" th:if="${#lists.isEmpty(stage.reunions)}">Aucune réunion enregistrée.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Observations & Recommandations -->
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-chat-left-text me-2 text-info"></i>Observations &amp; Recommandations</h5>
+                <form th:action="@{/enseignant/stages/{id}/observations(id=${stage.id})}" th:object="${observation}" method="post" class="mb-4">
+                    <div class="mb-2">
+                        <label class="form-label small">Observation *</label>
+                        <textarea class="form-control form-control-sm" rows="2" th:field="*{contenu}"
+                                  th:classappend="${#fields.hasErrors('contenu')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:errors="*{contenu}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Recommandations</label>
+                        <textarea class="form-control form-control-sm" rows="2" th:field="*{recommandations}"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-info text-white btn-sm">Publier l'observation</button>
+                </form>
+
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0" th:each="obs : ${stage.observations}">
+                        <div class="small text-muted mb-1">
+                            <strong th:text="${obs.auteurNom}"></strong> &bull;
+                            <span th:text="${#temporals.format(obs.dateCreation, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+                        <p class="mb-1" th:text="${obs.contenu}"></p>
+                        <div class="small text-success" th:if="${obs.recommandations != null and !obs.recommandations.isEmpty()}">
+                            <i class="bi bi-lightbulb me-1"></i><strong>Recommandation :</strong>
+                            <span th:text="${obs.recommandations}"></span>
+                        </div>
+                    </div>
+                    <div class="text-muted small" th:if="${#lists.isEmpty(stage.observations)}">Aucune observation pour le moment.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
